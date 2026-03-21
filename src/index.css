@@ -1,0 +1,59 @@
+body {
+  height: 100vh;
+}
+
+.card {
+  width: 400px;
+  padding: 25px;
+  background: white;
+  border-radius: 20px;
+  box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+  text-align: center;
+}
+
+h1 {
+  margin: 0;
+}
+
+.subtitle {
+  color: gray;
+  font-size: 14px;
+  margin-bottom: 20px;
+}
+
+.todo-list {
+  margin-top: 10px;
+}
+
+.todo-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 15px;
+  margin-bottom: 10px;
+  border-radius: 10px;
+  background: #f3f3f3;
+  transition: 0.2s;
+}
+
+.todo-item:hover {
+  transform: scale(1.02);
+  background: #e8e8e8;
+}
+
+.todo-item.done {
+  background: #d4edda;
+}
+
+.todo-item.done span:first-child {
+  text-decoration: line-through;
+  color: #555;
+}
+
+.badge {
+  background: #28a745;
+  color: white;
+  border-radius: 50%;
+  padding: 5px 8px;
+  font-size: 12px;
+}
