@@ -1,49 +1,72 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import TodoList from './components/TodoList.jsx'
 
-function App() {
-  const [tasks, setTasks] = useState([
-    { id: 1, title: 'Вивчити React', completed: false },
-    { id: 2, title: 'Зробити лабораторну', completed: true },
-    { id: 3, title: 'Підготуватись до захисту', completed: false }
-  ])
+const API_URL = 'http://localhost:3000/tasks'
 
+function App() {
+  const [tasks, setTasks] = useState([])
   const [newTask, setNewTask] = useState('')
 
-  const addTask = () => {
-    if (newTask.trim() === '') return
+  // Завантаження задач
+  useEffect(() => {
+    fetch(API_URL)
+      .then(res => res.json())
+      .then(data => setTasks(data))
+  }, [])
 
-    const task = {
-      id: Date.now(),
-      title: newTask,
-      completed: false
-    }
+  // ДОДАТИ
+  const addTask = async () => {
+    if (!newTask.trim()) return
 
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title: newTask })
+    })
+
+    const task = await res.json()
     setTasks([...tasks, task])
     setNewTask('')
   }
 
-  const deleteTask = (id) => {
-    setTasks(tasks.filter(task => task.id !== id))
+  // ВИДАЛИТИ
+  const deleteTask = async (id) => {
+    await fetch(`${API_URL}/${id}`, { method: 'DELETE' })
+    setTasks(tasks.filter(t => t.id !== id))
+  }
+
+  // РЕДАГУВАТИ (toggle completed)
+  const toggleTask = async (task) => {
+    const updated = { ...task, completed: !task.completed }
+
+    await fetch(`${API_URL}/${task.id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(updated)
+    })
+
+    setTasks(tasks.map(t => t.id === task.id ? updated : t))
   }
 
   return (
     <div className="app">
       <div className="card">
-        <h1>📝 Todo List</h1>
-        <p className="subtitle">Мої задачі на сьогодні</p>
+        <h1>📝 Todo List (API)</h1>
 
         <div className="input-group">
           <input
-            type="text"
-            placeholder="Нова задача..."
             value={newTask}
             onChange={(e) => setNewTask(e.target.value)}
+            placeholder="Нова задача..."
           />
           <button onClick={addTask}>Додати</button>
         </div>
 
-        <TodoList tasks={tasks} onDelete={deleteTask} />
+        <TodoList
+          tasks={tasks}
+          onDelete={deleteTask}
+          onToggle={toggleTask}
+        />
       </div>
     </div>
   )

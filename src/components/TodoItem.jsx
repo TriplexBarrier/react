@@ -1,9 +1,10 @@
-function TodoItem({ task, onDelete }) {
+function TodoItem({ task, onDelete, onToggle }) {
   return (
     <div className={`todo-item ${task.completed ? 'done' : ''}`}>
-      <span>{task.title}</span>
+      <span onClick={() => onToggle(task)} style={{ cursor: 'pointer' }}>
+        {task.title}
+      </span>
       <div className="actions">
-        {task.completed && <span className="badge">✔</span>}
         <button className="delete-btn" onClick={() => onDelete(task.id)}>
           ✖
         </button>
